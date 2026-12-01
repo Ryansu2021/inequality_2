@@ -257,6 +257,7 @@ sub,sup{font-size:.72em;}
       <h1>翻轉吧！不等號</h1>
       <div class="sub">數學素養微課程 · 一元一次不等式 · 數線上的旋轉跳躍</div>
     </div>
+    <button class="btn ghost sm hide" id="btn-home" onclick="goHome()" style="margin-left:auto;align-self:center;">⌂ 回首頁</button>
   </div>
 
   <!-- ========== 角色選擇 ========== -->
@@ -613,11 +614,17 @@ const Mock = {
   }
 };
 
+function goHome(){
+  const busy=['scn-quiz','scn-practice'].some(s=>{const el=document.getElementById(s); return el && !el.classList.contains('hide');});
+  if(busy && !confirm('目前的作答會中斷，確定要回到首頁嗎？')) return;
+  show('scn-role');
+}
 function show(id){
   ['scn-role','scn-stu-entry','scn-learn','scn-quiz','scn-result','scn-teacher-login','scn-dash',
    'scn-practice-setup','scn-practice','scn-practice-result']
     .forEach(s=>{const el=document.getElementById(s); if(el) el.classList.add('hide');});
   document.getElementById(id).classList.remove('hide');
+  const hb=document.getElementById('btn-home'); if(hb) hb.classList.toggle('hide', id==='scn-role');
   if(typeof fitContent==='function') fitContent();
 }
 
