@@ -27,7 +27,7 @@ html,body{margin:0;padding:0;height:100%;}
 body{
   font-family:"Noto Serif TC",serif;
   color:var(--ink);
-  background:#241f1b;
+  background:var(--paper);
   line-height:1.7;
   -webkit-text-size-adjust:100%;
   overflow:hidden;
@@ -52,7 +52,7 @@ body{
 
 /* 教師監控模式：解除 16:9 縮放，改為自然大小＋垂直捲動，讓資料清楚易讀 */
 body.teacher-mode{overflow:auto;}
-body.teacher-mode #stage{position:static;left:auto;top:auto;width:100%;max-width:1120px;height:auto;
+body.teacher-mode #stage{position:static;left:auto;top:auto;width:100% !important;max-width:1120px;height:auto !important;
   min-height:100vh;margin:0 auto;transform:none !important;box-shadow:none;overflow:visible;}
 body.teacher-mode #stage .scroll{position:static;overflow:visible;}
 body.teacher-mode #stage .wrap{position:static;left:auto;top:auto;width:100%;max-width:1100px;
@@ -577,15 +577,22 @@ function wbClear(){ const c=document.getElementById('wb-canvas'); if(wbCtx) wbCt
 /* 16:9 舞台：外層把整個舞台縮放到視窗；內層把內容縮放到剛好塞進 1280×720，全程不需捲動 */
 function fitStage(){
   if(document.body.classList.contains('teacher-mode')) return;   // 教師模式不縮放
-  const s=Math.min(window.innerWidth/1280, window.innerHeight/720);
-  const el=document.getElementById('stage');
-  if(el) el.style.transform=`translate(-50%,-50%) scale(${s})`;
+  const el=document.getElementById('stage'); if(!el) return;
+  // 舞台依視窗比例延伸（內容仍置中、大小不變），整個視窗都鋪滿紙張背景，不留黑邊
+  const vw=window.innerWidth, vh=window.innerHeight;
+  let W=1280, H=720;
+  if(vw/vh > 1280/720) W=Math.round(720*vw/vh); else H=Math.round(1280*vh/vw);
+  el.style.width=W+'px'; el.style.height=H+'px';
+  el.style.transform=`translate(-50%,-50%) scale(${vw/W})`;
+  if(typeof fitContent==='function') fitContent();
 }
 function fitContent(){
   if(document.body.classList.contains('teacher-mode')) return;   // 教師模式不縮放
   const wrap=document.querySelector('#stage .wrap'); if(!wrap) return;
+  const st=document.getElementById('stage');
+  const sw=st?st.offsetWidth:1280, sh=st?st.offsetHeight:720;
   const cw=wrap.offsetWidth, ch=wrap.offsetHeight;          // offsetHeight 不受自身 transform 影響
-  const s=Math.min(1, 1280/cw, 718/ch);
+  const s=Math.min(1, sw/cw, (sh-2)/ch);
   wrap.style.transform=`translateX(-50%) scale(${s})`;
 }
 window.addEventListener('resize',fitStage);
